@@ -1,1 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣偶像同款踩點地圖</title>
+  <!-- Leaflet 地圖套件 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>台灣偶像同款踩點地圖</h1>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnOpenRoute" class="btn btn-soft">一日路線 (<span id="routeCount">0</span>)</button>
+      <button id="btnOpenSubmit" class="btn btn-primary">我要投稿</button>
+    </div>
+  </header>
 
+  <main class="layout">
+    <!-- 左側清單區 -->
+    <aside class="sidebar">
+      <div class="filters">
+        <input id="searchInput" type="text" placeholder="搜尋地點、團體或備註..." />
+        <div class="filter-row">
+          <select id="cityFilter">
+            <option value="">全部城市</option>
+            <option value="台北/新北">台北/新北</option>
+            <option value="台中">台中</option>
+            <option value="台南">台南</option>
+            <option value="高雄">高雄</option>
+          </select>
+          <select id="groupFilter">
+            <option value="">全部團體</option>
+          </select>
+          <select id="categoryFilter">
+            <option value="">全部類型</option>
+            <option value="美食">美食</option>
+            <option value="應援咖啡廳">應援咖啡廳</option>
+            <option value="MV取景">MV取景</option>
+            <option value="景點">景點</option>
+          </select>
+        </div>
+        <label class="fav-toggle">
+          <input type="checkbox" id="favOnly" />
+          只看我的收藏
+        </label>
+      </div>
+
+      <div id="spotList" class="spot-list"></div>
+    </aside>
+
+    <!-- 右側地圖區 -->
+    <section class="map-wrap">
+      <div id="map"></div>
+    </section>
+  </main>
+
+  <!-- 一日路線彈窗 -->
+  <div id="routeModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>一日踩點路線</h2>
+        <button class="close-btn" data-close="routeModal">×</button>
+      </div>
+      <div id="routeList" class="route-list"></div>
+      <div class="modal-foot">
+        <button id="btnClearRoute" class="btn btn-soft">清空路線</button>
+        <a id="btnExportGmaps" class="btn btn-primary" target="_blank" rel="noopener">匯出 Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 投稿 / 管理員彈窗 -->
+  <div id="submitModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>投稿新踩點</h2>
+        <button class="close-btn" data-close="submitModal">×</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="fanTab">粉絲投稿</button>
+        <button class="tab" data-tab="adminTab">管理員工具</button>
+      </div>
+
+      <div id="fanTab" class="tab-panel">
+        <p class="desc">歡迎分享台灣偶像同款地點！填寫表單並附上來源貼文連結，審核通過後就會更新到地圖上。</p>
+        <ul class="hint-list">
+          <li>建議表單欄位：地點名稱、團體名稱、城市、分類、地址／Google Maps 連結、同款說明與來源連結。</li>
+        </ul>
+        <a id="googleFormLink" class="btn btn-primary full" target="_blank" rel="noopener">前往 Google 表單投稿</a>
+      </div>
+
+      <div id="adminTab" class="tab-panel hidden">
+        <p class="desc">審核完表單後，填入資料即可產生 JSON，直接複製貼進 <code>spots.json</code> 即可更新。</p>
+        <div class="admin-form">
+          <input id="aName" placeholder="地點名稱" />
+          <input id="aGroup" placeholder="團體名稱（如 QWER）" />
+          <div class="row-2">
+            <select id="aCity">
+              <option value="台北/新北">台北/新北</option>
+              <option value="台中">台中</option>
+              <option value="台南">台南</option>
+              <option value="高雄">高雄</option>
+            </select>
+            <select id="aCategory">
+              <option value="美食">美食</option>
+              <option value="應援咖啡廳">應援咖啡廳</option>
+              <option value="MV取景">MV取景</option>
+              <option value="景點">景點</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <input id="aLat" type="number" step="any" placeholder="緯度 lat (例 25.042)" />
+            <input id="aLng" type="number" step="any" placeholder="經度 lng (例 121.56)" />
+          </div>
+          <input id="aAddress" placeholder="地址" />
+          <input id="aHours" placeholder="營業時間（選填）" />
+          <input id="aNote" placeholder="同款重點說明" />
+          <input id="aSource" placeholder="來源連結（Threads / IG）" />
+          <button id="btnGenJson" class="btn btn-primary full">產生 JSON 並複製</button>
+          <textarea id="jsonOutput" rows="6" readonly placeholder="產生的 JSON 會出現在這裡..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
