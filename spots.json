@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "name": "臺北大巨蛋周邊應援咖啡廳（範例）",
+    "group": "QWER",
+    "city": "台北/新北",
+    "category": "應援咖啡廳",
+    "lat": 25.0424,
+    "lng": 121.5600,
+    "address": "台北市信義區忠孝東路四段",
+    "hours": "11:00 - 20:00",
+    "note": "演唱會期間常有 BAWIGE 舉辦應援活動與發放杯套。",
+    "source": "https://www.threads.net/"
+  },
+  {
+    "id": 2,
+    "name": "西門町 MV 取景街道（範例）",
+    "group": "NewJeans",
+    "city": "台北/新北",
+    "category": "MV取景",
+    "lat": 25.0422,
+    "lng": 121.5081,
+    "address": "台北市萬華區漢中街",
+    "hours": "24 小時開放",
+    "note": "巷弄街景復古，建議傍晚避開人潮拍攝同款視角。",
+    "source": "https://www.threads.net/"
+  },
+  {
+    "id": 3,
+    "name": "審計新村文創市集（範例）",
+    "group": "SEVENTEEN",
+    "city": "台中",
+    "category": "景點",
+    "lat": 24.1449,
+    "lng": 120.6626,
+    "address": "台中市西區民生路368巷",
+    "hours": "11:00 - 19:00",
+    "note": "週末市集熱鬧，有多家韓系風格選物店與咖啡攤位。",
+    "source": "https://www.threads.net/"
+  },
+  {
+    "id": 4,
+    "name": "駁二藝術特區大港橋（範例）",
+    "group": "TWICE",
+    "city": "高雄",
+    "category": "景點",
+    "lat": 22.6197,
+    "lng": 120.2817,
+    "address": "高雄市鹽埕區大勇路1號",
+    "hours": "10:00 - 20:00",
+    "note": "旋轉橋與海景超好拍，適合排在傍晚看夕陽。",
+    "source": "https://www.threads.net/"
+  }
+]
