@@ -1,161 +1,5 @@
 const GOOGLE_FORM_URL = "https://docs.google.com/forms/"; // ← 換成你的 Google 表單網址
 
-const DEFAULT_SPOTS = [
-  {
-    id: 1,
-    name: "饒河街觀光夜市（胡椒餅）",
-    group: "QWER",
-    city: "台北/新北",
-    category: "美食",
-    status: "營業中",
-    lat: 25.0509,
-    lng: 121.5775,
-    address: "台北市松山區饒河街",
-    hours: "17:00 - 23:00",
-    ordered: "炭烤胡椒餅、夜市小吃",
-    stayMinutes: 60,
-    note: "經典台灣夜市必踩！建議從松山慈祐宮牌樓進去排胡椒餅最順路。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 2,
-    name: "鼎泰豐（信義/101 店）",
-    group: "SEVENTEEN",
-    city: "台北/新北",
-    category: "美食",
-    status: "營業中",
-    lat: 25.0339,
-    lng: 121.5645,
-    address: "台北市信義區市府路45號B1（台北101）",
-    hours: "11:00 - 20:30",
-    ordered: "小籠包、排骨蛋炒飯、紅油抄手、空心菜",
-    stayMinutes: 75,
-    note: "許多韓星來台必訪的經典清單，建議先用 APP 抽取號碼牌再上去逛街。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 3,
-    name: "阿宗麵線（西門町店）",
-    group: "(G)I-DLE",
-    city: "台北/新北",
-    category: "美食",
-    status: "營業中",
-    lat: 25.0434,
-    lng: 121.5076,
-    address: "台北市萬華區峨眉街8-1號",
-    hours: "08:00 - 22:30",
-    ordered: "大腸麵線（加烏醋與辣醬）",
-    stayMinutes: 25,
-    note: "西門町最具代表性的站著吃小吃，旁邊就能順便拍西門町街景。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 4,
-    name: "萬華龍山寺",
-    group: "NewJeans",
-    city: "台北/新北",
-    category: "景點",
-    status: "營業中",
-    lat: 25.0372,
-    lng: 121.4999,
-    address: "台北市萬華區廣州街211號",
-    hours: "06:00 - 21:45",
-    ordered: "寺廟參拜、求平安符／御守",
-    stayMinutes: 45,
-    note: "台灣復古街道與傳統廟宇氛圍，超適合搭配西門町排成半日散步路線。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 5,
-    name: "九份老街（阿妹茶樓）",
-    group: "TWICE",
-    city: "台北/新北",
-    category: "景點",
-    status: "營業中",
-    lat: 25.1091,
-    lng: 121.8442,
-    address: "新北市瑞芳區市下巷20號",
-    hours: "08:30 - 21:00",
-    ordered: "烏龍茶、芋圓、草仔粿",
-    stayMinutes: 120,
-    note: "傍晚紅燈籠亮起最有電影感！推薦黃昏時段到場一次拍到白天與夜景。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 6,
-    name: "宮原眼科",
-    group: "aespa",
-    city: "台中",
-    category: "美食",
-    status: "營業中",
-    lat: 24.1376,
-    lng: 120.6836,
-    address: "台中市中區中山路20號",
-    hours: "10:00 - 21:00",
-    ordered: "巧克力／茶類冰淇淋＋鳳梨酥配料",
-    stayMinutes: 45,
-    note: "台中火車站步行即達，復古紅磚建築與華麗挑高大廳很好拍。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 7,
-    name: "春水堂（創始店）",
-    group: "IU",
-    city: "台中",
-    category: "應援咖啡廳",
-    status: "營業中",
-    lat: 24.1419,
-    lng: 120.6813,
-    address: "台中市西區四維街30號",
-    hours: "08:30 - 22:00",
-    ordered: "珍珠奶茶、功夫麵、蘿蔔糕",
-    stayMinutes: 60,
-    note: "珍珠奶茶發源地，木質茶館氛圍非常有台灣味。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 8,
-    name: "台南林百貨",
-    group: "LE SSERAFIM",
-    city: "台南",
-    category: "景點",
-    status: "營業中",
-    lat: 22.9918,
-    lng: 120.2025,
-    address: "台南市中西區忠義路二段63號",
-    hours: "11:00 - 21:00",
-    ordered: "頂樓神社拍照、台南伴手禮選物",
-    stayMinutes: 50,
-    note: "經典日治時期老百貨，頂樓的末廣社與復古指針電梯必拍。",
-    photo: "",
-    source: "https://www.threads.net/"
-  },
-  {
-    id: 9,
-    name: "高雄駁二藝術特區（大港橋）",
-    group: "BLACKPINK",
-    city: "高雄",
-    category: "景點",
-    status: "營業中",
-    lat: 22.6197,
-    lng: 120.2817,
-    address: "高雄市鹽埕區大勇路1號",
-    hours: "10:00 - 20:00",
-    ordered: "港邊散步拍照、大港橋旋轉秀",
-    stayMinutes: 90,
-    note: "海風超舒服，每天下午 3 點有大港橋旋轉秀，很適合排進高雄一日遊。",
-    photo: "",
-    source: "https://www.threads.net/"
-  }
-];
-
 let allSpots = [];
 let markers = [];
 let userMarker = null;
@@ -166,7 +10,7 @@ let favIds = JSON.parse(localStorage.getItem("idol_map_favs") || "[]");
 let visitedIds = JSON.parse(localStorage.getItem("idol_map_visited") || "[]");
 let routeIds = JSON.parse(localStorage.getItem("idol_map_route") || "[]");
 
-// 鎖定顯示一整個台灣本島 + 免費免 API Key 底圖
+// 鎖定顯示一整個台灣本島 + 免費免 API Key 的 OpenStreetMap 底圖
 const taiwanBounds = L.latLngBounds([21.8, 119.3], [25.4, 122.1]);
 const map = L.map("map", {
   maxBounds: taiwanBounds.pad(0.15),
@@ -257,7 +101,7 @@ function renderQuickGroupChips() {
   const bar = document.getElementById("quickGroupBar");
   if (!bar) return;
 
-  const preferred = ["QWER", "SEVENTEEN", "TWICE", "IU", "BLACKPINK"];
+  const preferred = ["QWER", "SEVENTEEN", "TWICE", "IU", "BLACKPINK", "TXT", "LE SSERAFIM", "NewJeans"];
   const allGroups = [...new Set(allSpots.map(s => s.group))];
   const ordered = [
     ...preferred.filter(g => allGroups.includes(g)),
@@ -385,10 +229,10 @@ async function init() {
     const res = await fetch("./spots.json");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    allSpots = Array.isArray(data) && data.length ? data : DEFAULT_SPOTS;
+    allSpots = Array.isArray(data) ? data : [];
   } catch (err) {
-    console.warn("改用內建備援地點資料：", err);
-    allSpots = DEFAULT_SPOTS;
+    console.error("讀取 spots.json 失敗：", err);
+    allSpots = [];
   }
 
   populateGroupFilter();
@@ -476,6 +320,7 @@ function render() {
       <div class="card-actions">
         <button class="btn ${isVisited ? "btn-visited" : "btn-soft"}" data-visit="${s.id}">${isVisited ? "✓ 我去過了" : "打卡集章"}</button>
         <button class="btn btn-soft" data-route="${s.id}">${inRoute ? "已在路線" : "+ 加入路線"}</button>
+        ${s.mapUrl ? `<a class="btn btn-soft" href="${s.mapUrl}" target="_blank" rel="noopener">Google 地圖</a>` : ""}
         ${s.source ? `<a class="btn btn-soft" href="${s.source}" target="_blank" rel="noopener">來源</a>` : ""}
       </div>
     `;
@@ -487,12 +332,14 @@ function render() {
 
     const marker = L.marker([s.lat, s.lng], { icon: getCategoryIcon(s.category) }).addTo(map);
     const popupPhoto = s.photo ? `<img src="${s.photo}" style="width:100%;max-width:210px;border-radius:8px;margin-bottom:6px;display:block;" />` : "";
+    const popupMapLink = s.mapUrl ? `<br><a href="${s.mapUrl}" target="_blank" rel="noopener" style="color:#295b9a;font-weight:700;">開啟 Google 地圖 →</a>` : "";
     marker.bindPopup(`
       ${popupPhoto}
       <b>${s.name}</b><br>
       <span style="color:#d95f43;font-weight:700;">${s.group}</span> · ${s.category} · <b>${status.text}</b><br>
       ${s.ordered ? `同款：${s.ordered}<br>` : ""}
       <small>${s.address}</small>
+      ${popupMapLink}
     `);
     markers.push(marker);
   });
@@ -636,6 +483,7 @@ document.getElementById("btnGenJson").addEventListener("click", async () => {
     lat: Number(document.getElementById("aLat").value),
     lng: Number(document.getElementById("aLng").value),
     address: document.getElementById("aAddress").value.trim(),
+    mapUrl: "",
     hours: document.getElementById("aHours").value.trim() || "請依店家公告為主",
     ordered: document.getElementById("aOrdered").value.trim(),
     stayMinutes: Number(document.getElementById("aStay").value) || 45,
