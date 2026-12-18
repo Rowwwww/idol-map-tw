@@ -18,7 +18,6 @@ const map = L.map("map", {
 });
 map.fitBounds(taiwanBounds);
 
-// 極簡淺灰底圖（無山脈、無國家公園、無密密麻麻鄉鎮名稱）
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
   attribution: "Tiles &copy; Esri",
   maxZoom: 16
@@ -201,7 +200,6 @@ function formatDuration(mins) {
   return m ? `${h} 小時 ${m} 分` : `${h} 小時`;
 }
 
-// 避免同區地標完全疊在一起
 function spreadCoords(spots) {
   const groups = new Map();
   spots.forEach(s => {
@@ -357,3 +355,150 @@ function render() {
 function toggleFav(id) {
   favIds = favIds.includes(id) ? favIds.filter(x => x !== id) : [...favIds, id];
   localStorage.setItem("idol_map_favs", JSON.stringify(favIds));
+  render();
+}
+
+function toggleVisited(id) {
+  visitedIds = visitedIds.includes(id) ? visitedIds.filter(x => x !== id) : [...visitedIds, id];
+  localStorage.setItem("idol_map_visited", JSON.stringify(visitedIds));
+  updatePassportUI();
+  render();
+}
+
+function toggleRoute(id) {
+  routeIds = routeIds.includes(id) ? routeIds.filter(x => x !== id) : [...routeIds, id];
+  localStorage.setItem("idol_map_route", JSON.stringify(routeIds));
+  updateRouteCount();
+  render();
+}
+
+function updateRouteCount() {
+  const el = document.getElementById("routeCount");
+  if (el) el.textContent = routeIds.length;
+}
+
+function renderRouteModal() {
+  const el = document.getElementById("routeList");
+  const summaryEl = document.getElementById("routeSummary");
+  const selected = routeIds.map(id => allSpots.find(s => s.id === id)).filter(Boolean);
+
+  if (!selected.length) {
+    summaryEl.textContent = "尚未加入地點";
+    el.innerHTML = "";
+    document.getElementById("btnExportGmaps").href = "#";
+    return;
+  }
+
+  let totalStay = 0;
+  let totalTravel = 0;
+  let html = "";
+
+  selected.forEach((s, i) => {
+    const stay = s.stayMinutes || 45;
+    totalStay += stay;
+    html += `
+      <div class="route-item">
+        <div><b>${i + 1}. ${s.name}</b><br><small style="color:#71717a;">停留 ${stay} 分鐘</small></div>
+        <button class="btn btn-soft" data-rm-route="${s.id}">移除</button>
+      </div>
+    `;
+    if (i < selected.length - 1) {
+      const next = selected[i + 1];
+      const dist = calcDistanceKm(s.lat, s.lng, next.lat, next.lng);
+      const mins = estimateTravelMins(dist);
+      totalTravel += mins;
+      html += `<div class="route-leg">↓ ${dist.toFixed(1)} km · 約 ${formatDuration(mins)}</div>`;
+    }
+  });
+
+  summaryEl.textContent = `總計 ${formatDuration(totalStay + totalTravel)}（停留 ${formatDuration(totalStay)}＋移動 ${formatDuration(totalTravel)}）`;
+  el.innerHTML = html;
+
+  el.querySelectorAll("[data-rm-route]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      toggleRoute(Number(btn.dataset.rmRoute));
+      renderRouteModal();
+    });
+  });
+
+  const coords = selected.map(s => `${s.lat},${s.lng}`).join("/");
+  document.getElementById("btnExportGmaps").href = `https://www.google.com/maps/dir/${coords}`;
+}
+
+document.getElementById("groupFilter").addEventListener("change", (e) => {
+  activeQuickGroup = e.target.value;
+  renderQuickGroupChips();
+  render();
+});
+["searchInput", "cityFilter", "categoryFilter", "favOnly"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+
+document.getElementById("btnOpenRoute").addEventListener("click", () => {
+  renderRouteModal();
+  document.getElementById("routeModal").classList.remove("hidden");
+});
+document.getElementById("btnOpenSubmit").addEventListener("click", () => {
+  document.getElementById("submitModal").classList.remove("hidden");
+});
+document.querySelectorAll("[data-close]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById(btn.dataset.close).classList.add("hidden");
+  });
+});
+document.getElementById("btnClearRoute").addEventListener("click", () => {
+  routeIds = [];
+  localStorage.setItem("idol_map_route", "[]");
+  updateRouteCount();
+  renderRouteModal();
+  render();
+});
+document.getElementById("btnAutoSort").addEventListener("click", () => {
+  const selected = routeIds.map(id => allSpots.find(s => s.id === id)).filter(Boolean);
+  selected.sort((a, b) => b.lat - a.lat);
+  routeIds = selected.map(s => s.id);
+  localStorage.setItem("idol_map_route", JSON.stringify(routeIds));
+  renderRouteModal();
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("fanTab").classList.add("hidden");
+    document.getElementById("adminTab").classList.add("hidden");
+    document.getElementById(tab.dataset.tab).classList.remove("hidden");
+  });
+});
+
+document.getElementById("btnGenJson").addEventListener("click", async () => {
+  const newSpot = {
+    id: Date.now(),
+    name: document.getElementById("aName").value.trim(),
+    group: document.getElementById("aGroup").value.trim(),
+    city: document.getElementById("aCity").value,
+    category: document.getElementById("aCategory").value,
+    status: "營業中",
+    lat: Number(document.getElementById("aLat").value),
+    lng: Number(document.getElementById("aLng").value),
+    address: document.getElementById("aAddress").value.trim(),
+    mapUrl: "",
+    hours: document.getElementById("aHours").value.trim() || "請依店家公告為主",
+    ordered: document.getElementById("aOrdered").value.trim(),
+    stayMinutes: Number(document.getElementById("aStay").value) || 45,
+    photo: document.getElementById("aPhoto").value.trim(),
+    note: document.getElementById("aNote").value.trim(),
+    source: document.getElementById("aSource").value.trim()
+  };
+  const out = JSON.stringify(newSpot, null, 2);
+  document.getElementById("jsonOutput").value = out;
+  try {
+    await navigator.clipboard.writeText(out);
+    alert("已產生並複製 JSON");
+  } catch {
+    alert("已產生 JSON，請手動複製");
+  }
+});
+
+init();
