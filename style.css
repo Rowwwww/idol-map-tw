@@ -28,12 +28,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-badge {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: 7px;
   background: var(--text);
   color: #fff;
@@ -42,10 +44,17 @@ body {
   font-weight: 700;
   font-size: 0.85rem;
 }
-.brand h1 { font-size: 0.98rem; margin: 0; font-weight: 700; }
+.brand h1 {
+  font-size: 0.98rem;
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .subtitle { display: none; }
 
-.topbar-actions { display: flex; gap: 8px; }
+.topbar-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
 .btn {
   border: 1px solid var(--border);
@@ -60,6 +69,7 @@ body {
   justify-content: center;
   background: var(--surface);
   color: var(--text);
+  white-space: nowrap;
 }
 .btn:hover { background: #f4f4f5; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -69,8 +79,9 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: 370px 1fr;
+  grid-template-columns: 380px 1fr;
   height: calc(100vh - 56px);
+  height: calc(100dvh - 56px);
 }
 
 .sidebar {
@@ -112,6 +123,7 @@ body {
 .spot-list {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -159,13 +171,8 @@ body {
 .card p { margin: 4px 0 8px; font-size: 0.79rem; color: var(--muted); line-height: 1.45; }
 .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-.map-wrap { position: relative; width: 100%; height: 100%; }
+.map-wrap { position: relative; width: 100%; height: 100%; background: #eef1f4; }
 #map { width: 100%; height: 100%; }
-
-/* 降彩度底圖，讓地標清楚跳出來 */
-.leaflet-tile-pane {
-  filter: grayscale(0.55) contrast(0.92) brightness(1.04);
-}
 
 /* 簡潔圓點地標 */
 .pin-wrap {
@@ -279,8 +286,68 @@ body {
 .admin-form { display: flex; flex-direction: column; gap: 8px; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+/* 平板版 (769px ~ 1024px) */
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: 320px 1fr;
+  }
+  .topbar {
+    padding: 0 14px;
+  }
+}
+
+/* 手機版 (<= 768px) */
 @media (max-width: 768px) {
-  .layout { grid-template-columns: 1fr; grid-template-rows: 44vh 1fr; }
-  .sidebar { order: 2; border-right: none; border-top: 1px solid var(--border); }
-  .map-wrap { order: 1; }
+  .topbar {
+    height: 52px;
+    padding: 0 10px;
+  }
+  .brand h1 {
+    font-size: 0.88rem;
+  }
+  .btn {
+    padding: 6px 9px;
+    font-size: 0.76rem;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 42dvh 1fr;
+    height: calc(100dvh - 52px);
+  }
+  .map-wrap {
+    order: 1;
+  }
+  .sidebar {
+    order: 2;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+  .filters {
+    padding: 10px;
+    gap: 6px;
+  }
+  .filters input[type="text"],
+  .filters select {
+    font-size: 16px; /* 防止 iOS 點擊輸入框自動放大 */
+  }
+  .spot-list {
+    padding: 8px 10px 18px;
+  }
+  .map-legend {
+    bottom: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    gap: 8px;
+    font-size: 0.7rem;
+  }
+  .modal {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-card {
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+    max-height: 82dvh;
+    padding: 16px;
+  }
 }
