@@ -1,4 +1,4 @@
-const GOOGLE_FORM_URL = "https://docs.google.com/forms/"; // ← 換成你的 Google 表單網址
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/";
 
 let allSpots = [];
 let markers = [];
@@ -10,7 +10,6 @@ let favIds = JSON.parse(localStorage.getItem("idol_map_favs") || "[]");
 let visitedIds = JSON.parse(localStorage.getItem("idol_map_visited") || "[]");
 let routeIds = JSON.parse(localStorage.getItem("idol_map_route") || "[]");
 
-// 鎖定顯示一整個台灣本島 + 免費免 API Key 的 OpenStreetMap 底圖
 const taiwanBounds = L.latLngBounds([21.8, 119.3], [25.4, 122.1]);
 const map = L.map("map", {
   maxBounds: taiwanBounds.pad(0.15),
@@ -28,46 +27,39 @@ const formLinkEl = document.getElementById("googleFormLink");
 if (formLinkEl) formLinkEl.href = GOOGLE_FORM_URL;
 
 function injectFeatureStyles() {
+  if (document.getElementById("cleanExtraStyle")) return;
   const style = document.createElement("style");
+  style.id = "cleanExtraStyle";
   style.textContent = `
-    .extra-toolbar { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-    .passport-card {
-      background: linear-gradient(135deg, #fcece7 0%, #f5ebe0 100%);
-      border: 1px solid #eadfce; border-radius: 12px; padding: 8px 11px;
-      display: flex; flex-direction: column; gap: 5px;
-    }
-    .passport-top {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.8rem; font-weight: 700; color: #8b5a2b;
+    .extra-toolbar { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+    .passport-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; color: #3f3f46;
     }
     .passport-bar {
-      width: 100%; height: 7px; background: rgba(255,255,255,0.85);
-      border-radius: 999px; overflow: hidden;
+      flex: 1; height: 5px; background: #e4e4e7; border-radius: 999px; overflow: hidden;
     }
-    .passport-fill {
-      height: 100%; background: #d95f43; border-radius: 999px; transition: width 0.25s ease;
-    }
-    .quick-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .passport-fill { height: 100%; background: #0f766e; transition: width 0.2s ease; }
+    .quick-row { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .quick-row::-webkit-scrollbar { display: none; }
     .chip-btn {
-      white-space: nowrap; border: 1px solid #eadfce; background: #fff; color: #70645b;
-      border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap; border: 1px solid #e4e4e7; background: #fff; color: #52525b;
+      border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; cursor: pointer;
     }
-    .chip-btn.active { background: #d95f43; border-color: #d95f43; color: #fff; }
+    .chip-btn.active { background: #18181b; border-color: #18181b; color: #fff; }
     .near-btn {
-      background: #2f7d68; color: #fff; border: none; border-radius: 999px;
-      padding: 7px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; width: 100%;
+      background: #fafafa; color: #18181b; border: 1px solid #e4e4e7; border-radius: 8px;
+      padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: left;
     }
-    .near-btn:disabled { opacity: 0.65; cursor: wait; }
-    .status-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
-    .status-open { background: #e6f4ef; color: #1f6b55; }
-    .status-closed { background: #f3e8e8; color: #9c3636; }
-    .status-limited { background: #fff4df; color: #9c6b17; }
-    .dist-badge { background: #e9f1fb; color: #295b9a; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
-    .btn-visited { background: #2f7d68 !important; color: #fff !important; }
+    .near-btn:hover { background: #f4f4f5; }
+    .status-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; background: #f4f4f5; color: #52525b; }
+    .status-closed { background: #fef2f2; color: #b91c1c; }
+    .status-limited { background: #fffbeb; color: #b45309; }
+    .dist-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; background: #f0f9ff; color: #0369a1; }
+    .btn-visited { background: #f0fdfa !important; border-color: #0f766e !important; color: #0f766e !important; }
     .user-loc-dot {
-      width: 16px; height: 16px; border-radius: 50%; background: #2563eb;
-      border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(37,99,235,0.28);
+      width: 14px; height: 14px; border-radius: 50%; background: #18181b;
+      border: 2.5px solid #fff; box-shadow: 0 0 0 3px rgba(24,24,27,0.2);
     }
   `;
   document.head.appendChild(style);
@@ -81,16 +73,11 @@ function injectExtraUI() {
   box.id = "extraToolbar";
   box.className = "extra-toolbar";
   box.innerHTML = `
-    <div class="passport-card">
-      <div class="passport-top">
-        <span>🎫 踩點打卡護照</span>
-        <span id="passportText">已攻略 0 / 0 個同款點</span>
-      </div>
-      <div class="passport-bar">
-        <div id="passportFill" class="passport-fill" style="width: 0%;"></div>
-      </div>
+    <div class="passport-row">
+      <span id="passportText">打卡 0 / 0</span>
+      <div class="passport-bar"><div id="passportFill" class="passport-fill" style="width: 0%;"></div></div>
     </div>
-    <button id="btnNearby" class="near-btn">📍 附近有什麼？（一鍵 GPS 定位排序）</button>
+    <button id="btnNearby" class="near-btn">定位附近地點</button>
     <div id="quickGroupBar" class="quick-row"></div>
   `;
   filtersEl.appendChild(box);
@@ -108,7 +95,7 @@ function renderQuickGroupChips() {
     ...allGroups.filter(g => !preferred.includes(g))
   ];
 
-  bar.innerHTML = `<button class="chip-btn ${activeQuickGroup === "" ? "active" : ""}" data-qgroup="">全部團體</button>` +
+  bar.innerHTML = `<button class="chip-btn ${activeQuickGroup === "" ? "active" : ""}" data-qgroup="">全部</button>` +
     ordered.map(g => `<button class="chip-btn ${activeQuickGroup === g ? "active" : ""}" data-qgroup="${g}">${g}</button>`).join("");
 
   bar.querySelectorAll("[data-qgroup]").forEach(btn => {
@@ -127,43 +114,40 @@ function updatePassportUI() {
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const textEl = document.getElementById("passportText");
   const fillEl = document.getElementById("passportFill");
-  if (textEl) textEl.textContent = `已攻略 ${done} / ${total} 個同款點 (${pct}%)`;
+  if (textEl) textEl.textContent = `打卡 ${done} / ${total}`;
   if (fillEl) fillEl.style.width = `${pct}%`;
 }
 
 function locateNearby() {
   const btn = document.getElementById("btnNearby");
-  if (!navigator.geolocation) {
-    alert("你的瀏覽器不支援 GPS 定位功能。");
-    return;
-  }
+  if (!navigator.geolocation) return alert("此瀏覽器不支援定位。");
+
   btn.disabled = true;
-  btn.textContent = "定位中，請稍候...";
+  btn.textContent = "定位中...";
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       btn.disabled = false;
-      btn.textContent = "📍 已定位！依距離由近到遠排序";
+      btn.textContent = "已依距離排序";
 
       if (userMarker) map.removeLayer(userMarker);
       userMarker = L.marker([userCoords.lat, userCoords.lng], {
         icon: L.divIcon({
           className: "",
           html: `<div class="user-loc-dot"></div>`,
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
         })
-      }).addTo(map).bindPopup("<b>你的目前位置</b>").openPopup();
+      }).addTo(map).bindPopup("目前位置");
 
       map.setView([userCoords.lat, userCoords.lng], 14);
       render();
     },
-    (err) => {
+    () => {
       btn.disabled = false;
-      btn.textContent = "📍 附近有什麼？（一鍵 GPS 定位排序）";
-      alert("無法取得你的位置，請確認手機／瀏覽器已允許定位權限。");
-      console.error(err);
+      btn.textContent = "定位附近地點";
+      alert("無法取得位置，請確認定位權限。");
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
@@ -180,20 +164,16 @@ function getCategoryIcon(category) {
   return L.divIcon({
     className: "",
     html: `<div class="pin-wrap ${meta.cls}">${meta.emoji}</div>`,
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    popupAnchor: [0, -16]
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    popupAnchor: [0, -12]
   });
 }
 
 function getStatusMeta(status) {
   const val = (status || "營業中").trim();
-  if (val.includes("歇業") || val.includes("結束") || val.includes("暫停")) {
-    return { text: val, cls: "status-closed" };
-  }
-  if (val.includes("限定") || val.includes("活動") || val.includes("預約")) {
-    return { text: val, cls: "status-limited" };
-  }
+  if (val.includes("歇業") || val.includes("結束")) return { text: val, cls: "status-closed" };
+  if (val.includes("限定") || val.includes("活動")) return { text: val, cls: "status-limited" };
   return { text: val, cls: "status-open" };
 }
 
@@ -216,9 +196,32 @@ function estimateTravelMins(distKm) {
 function formatDuration(mins) {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  if (h === 0) return `${m} 分鐘`;
-  if (m === 0) return `${h} 小時`;
-  return `${h} 小時 ${m} 分`;
+  if (!h) return `${m} 分鐘`;
+  return m ? `${h} 小時 ${m} 分` : `${h} 小時`;
+}
+
+// 避免同區地標完全疊在一起
+function spreadCoords(spots) {
+  const groups = new Map();
+  spots.forEach(s => {
+    const key = `${s.lat.toFixed(3)},${s.lng.toFixed(3)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  });
+
+  const result = new Map();
+  groups.forEach(list => {
+    if (list.length === 1) {
+      result.set(list[0].id, [list[0].lat, list[0].lng]);
+      return;
+    }
+    list.forEach((s, i) => {
+      const angle = (2 * Math.PI * i) / list.length;
+      const r = 0.0014;
+      result.set(s.id, [s.lat + Math.sin(angle) * r, s.lng + Math.cos(angle) * r]);
+    });
+  });
+  return result;
 }
 
 async function init() {
@@ -288,60 +291,61 @@ function render() {
   markers = [];
 
   const spots = getFilteredSpots();
-  document.getElementById("resultCount").textContent = `共 ${spots.length} 個地點`;
+  const coordMap = spreadCoords(spots);
+  document.getElementById("resultCount").textContent = `${spots.length} 個地點`;
 
   spots.forEach(s => {
     const isFav = favIds.includes(s.id);
     const isVisited = visitedIds.includes(s.id);
     const inRoute = routeIds.includes(s.id);
     const status = getStatusMeta(s.status);
+    const [lat, lng] = coordMap.get(s.id) || [s.lat, s.lng];
     const distTag = s._distKm !== undefined
-      ? `<span class="dist-badge">距離 ${s._distKm < 1 ? Math.round(s._distKm * 1000) + " m" : s._distKm.toFixed(1) + " km"}</span>`
+      ? `<span class="dist-badge">${s._distKm < 1 ? Math.round(s._distKm * 1000) + "m" : s._distKm.toFixed(1) + "km"}</span>`
       : "";
 
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
-      ${s.photo ? `<img class="card-photo" src="${s.photo}" alt="${s.name} 偶像同款照片" loading="lazy" />` : ""}
+      ${s.photo ? `<img class="card-photo" src="${s.photo}" alt="${s.name}" loading="lazy" />` : ""}
       <div class="card-top">
         <h3>${s.name}</h3>
-        <button class="btn btn-soft" data-fav="${s.id}" title="收藏">${isFav ? "♥" : "♡"}</button>
+        <button class="btn btn-soft" data-fav="${s.id}">${isFav ? "♥" : "♡"}</button>
       </div>
       <div class="badges">
         <span class="badge group">${s.group}</span>
-        <span class="badge">${s.city}</span>
         <span class="badge">${s.category}</span>
         <span class="status-badge ${status.cls}">${status.text}</span>
         ${distTag}
-        <span class="badge">約停留 ${s.stayMinutes || 45} 分</span>
       </div>
-      ${s.ordered ? `<div class="ordered-box"><b>偶像同款／點了什麼：</b>${s.ordered}</div>` : ""}
-      <p>${s.note}</p>
+      ${s.ordered ? `<div class="ordered-box">同款：${s.ordered}</div>` : ""}
+      <p>${s.address || ""}</p>
       <div class="card-actions">
-        <button class="btn ${isVisited ? "btn-visited" : "btn-soft"}" data-visit="${s.id}">${isVisited ? "✓ 我去過了" : "打卡集章"}</button>
-        <button class="btn btn-soft" data-route="${s.id}">${inRoute ? "已在路線" : "+ 加入路線"}</button>
-        ${s.mapUrl ? `<a class="btn btn-soft" href="${s.mapUrl}" target="_blank" rel="noopener">Google 地圖</a>` : ""}
+        <button class="btn ${isVisited ? "btn-visited" : "btn-soft"}" data-visit="${s.id}">${isVisited ? "✓ 已打卡" : "打卡"}</button>
+        <button class="btn btn-soft" data-route="${s.id}">${inRoute ? "已在路線" : "+ 路線"}</button>
+        ${s.mapUrl ? `<a class="btn btn-soft" href="${s.mapUrl}" target="_blank" rel="noopener">地圖</a>` : ""}
         ${s.source ? `<a class="btn btn-soft" href="${s.source}" target="_blank" rel="noopener">來源</a>` : ""}
       </div>
     `;
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("button") || e.target.closest("a")) return;
-      map.setView([s.lat, s.lng], 15);
-    });
-    listEl.appendChild(card);
 
-    const marker = L.marker([s.lat, s.lng], { icon: getCategoryIcon(s.category) }).addTo(map);
-    const popupPhoto = s.photo ? `<img src="${s.photo}" style="width:100%;max-width:210px;border-radius:8px;margin-bottom:6px;display:block;" />` : "";
-    const popupMapLink = s.mapUrl ? `<br><a href="${s.mapUrl}" target="_blank" rel="noopener" style="color:#295b9a;font-weight:700;">開啟 Google 地圖 →</a>` : "";
+    const marker = L.marker([lat, lng], { icon: getCategoryIcon(s.category) }).addTo(map);
+    const popupMapLink = s.mapUrl ? `<br><a href="${s.mapUrl}" target="_blank" rel="noopener">開啟 Google 地圖</a>` : "";
     marker.bindPopup(`
-      ${popupPhoto}
       <b>${s.name}</b><br>
-      <span style="color:#d95f43;font-weight:700;">${s.group}</span> · ${s.category} · <b>${status.text}</b><br>
+      <span style="color:#e11d48;font-weight:600;">${s.group}</span> · ${status.text}<br>
       ${s.ordered ? `同款：${s.ordered}<br>` : ""}
-      <small>${s.address}</small>
+      <span style="color:#71717a;">${s.address || ""}</span>
       ${popupMapLink}
     `);
     markers.push(marker);
+
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button") || e.target.closest("a")) return;
+      map.closePopup();
+      map.setView([lat, lng], 15);
+      marker.openPopup();
+    });
+    listEl.appendChild(card);
   });
 
   listEl.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", () => toggleFav(Number(btn.dataset.fav))));
@@ -380,7 +384,7 @@ function renderRouteModal() {
   const selected = routeIds.map(id => allSpots.find(s => s.id === id)).filter(Boolean);
 
   if (!selected.length) {
-    summaryEl.textContent = "還沒加入任何地點，回地圖點「+ 加入路線」開始排行程！";
+    summaryEl.textContent = "尚未加入地點";
     el.innerHTML = "";
     document.getElementById("btnExportGmaps").href = "#";
     return;
@@ -395,10 +399,7 @@ function renderRouteModal() {
     totalStay += stay;
     html += `
       <div class="route-item">
-        <div>
-          <b>${i + 1}. ${s.name}</b><br>
-          <small style="color:#70645b;">${s.city} · 建議停留 ${stay} 分鐘</small>
-        </div>
+        <div><b>${i + 1}. ${s.name}</b><br><small style="color:#71717a;">停留 ${stay} 分鐘</small></div>
         <button class="btn btn-soft" data-rm-route="${s.id}">移除</button>
       </div>
     `;
@@ -407,11 +408,11 @@ function renderRouteModal() {
       const dist = calcDistanceKm(s.lat, s.lng, next.lat, next.lng);
       const mins = estimateTravelMins(dist);
       totalTravel += mins;
-      html += `<div class="route-leg">↓ 距離約 ${dist.toFixed(1)} km · 預估移動 ${formatDuration(mins)}</div>`;
+      html += `<div class="route-leg">↓ ${dist.toFixed(1)} km · 約 ${formatDuration(mins)}</div>`;
     }
   });
 
-  summaryEl.textContent = `預估總行程：${formatDuration(totalStay + totalTravel)}（停留 ${formatDuration(totalStay)}＋移動 ${formatDuration(totalTravel)}）`;
+  summaryEl.textContent = `總計 ${formatDuration(totalStay + totalTravel)}（停留 ${formatDuration(totalStay)}＋移動 ${formatDuration(totalTravel)}）`;
   el.innerHTML = html;
 
   el.querySelectorAll("[data-rm-route]").forEach(btn => {
@@ -495,9 +496,9 @@ document.getElementById("btnGenJson").addEventListener("click", async () => {
   document.getElementById("jsonOutput").value = out;
   try {
     await navigator.clipboard.writeText(out);
-    alert("已產生並複製 JSON！貼進 spots.json 即可更新。");
+    alert("已產生並複製 JSON");
   } catch {
-    alert("已產生 JSON，請手動複製下方文字。");
+    alert("已產生 JSON，請手動複製");
   }
 });
 
