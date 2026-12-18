@@ -14,52 +14,77 @@ const taiwanBounds = L.latLngBounds([21.8, 119.3], [25.4, 122.1]);
 const map = L.map("map", {
   maxBounds: taiwanBounds.pad(0.15),
   minZoom: 7,
-  maxZoom: 16
+  maxZoom: 18
 });
 map.fitBounds(taiwanBounds);
 
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-  attribution: "Tiles &copy; Esri",
-  maxZoom: 16
-}).addTo(map);
+// 台灣國土測繪中心 NLSC 通用電子地圖（有市區、行政區與街道名稱）
+const nlscLayer = L.tileLayer(
+  "https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",
+  {
+    attribution: "&copy; 國土測繪中心 NLSC",
+    maxZoom: 18
+  }
+).addTo(map);
+
+// 備援底圖：若 NLSC 偶爾載入失敗，避免整片空白
+let fallbackAdded = false;
+nlscLayer.on("tileerror", () => {
+  if (fallbackAdded) return;
+  fallbackAdded = true;
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+    subdomains: "abcd",
+    maxZoom: 19
+  }).addTo(map);
+});
 
 const formLinkEl = document.getElementById("googleFormLink");
 if (formLinkEl) formLinkEl.href = GOOGLE_FORM_URL;
 
 function injectFeatureStyles() {
-  if (document.getElementById("cleanExtraStyle")) return;
+  if (document.getElementById("retroExtraStyle")) return;
   const style = document.createElement("style");
-  style.id = "cleanExtraStyle";
+  style.id = "retroExtraStyle";
   style.textContent = `
     .extra-toolbar { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
     .passport-row {
       display: flex; align-items: center; gap: 8px;
-      font-size: 0.78rem; color: #3f3f46;
+      font-size: 0.78rem; font-weight: 800; color: #1e1b18;
     }
     .passport-bar {
-      flex: 1; height: 5px; background: #e4e4e7; border-radius: 999px; overflow: hidden;
+      flex: 1; height: 8px; background: #f3ece1; border-radius: 999px;
+      border: 1.5px solid #1e1b18; overflow: hidden;
     }
-    .passport-fill { height: 100%; background: #0f766e; transition: width 0.2s ease; }
-    .quick-row { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+    .passport-fill { height: 100%; background: #146c43; transition: width 0.2s ease; }
+    .quick-row { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .quick-row::-webkit-scrollbar { display: none; }
     .chip-btn {
-      white-space: nowrap; border: 1px solid #e4e4e7; background: #fff; color: #52525b;
-      border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; cursor: pointer;
+      white-space: nowrap; border: 1.5px solid #1e1b18; background: #fffdf8; color: #1e1b18;
+      border-radius: 999px; padding: 3px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
     }
-    .chip-btn.active { background: #18181b; border-color: #18181b; color: #fff; }
+    .chip-btn.active { background: #d9381e; border-color: #1e1b18; color: #fff; }
     .near-btn {
-      background: #fafafa; color: #18181b; border: 1px solid #e4e4e7; border-radius: 8px;
-      padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: left;
+      background: #146c43; color: #fff; border: 2px solid #1e1b18; border-radius: 10px;
+      box-shadow: 2px 2px 0 #1e1b18; padding: 6px 10px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; text-align: left;
     }
-    .near-btn:hover { background: #f4f4f5; }
-    .status-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; background: #f4f4f5; color: #52525b; }
-    .status-closed { background: #fef2f2; color: #b91c1c; }
-    .status-limited { background: #fffbeb; color: #b45309; }
-    .dist-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; background: #f0f9ff; color: #0369a1; }
-    .btn-visited { background: #f0fdfa !important; border-color: #0f766e !important; color: #0f766e !important; }
+    .near-btn:hover { background: #0f5635; }
+    .near-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .status-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #e3f5ec; color: #146c43; border: 1.5px solid #1e1b18;
+    }
+    .status-closed { background: #ffe8e3; color: #b91c1c; }
+    .status-limited { background: #fff3d6; color: #92400e; }
+    .dist-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #e0f2fe; color: #0369a1; border: 1.5px solid #1e1b18;
+    }
+    .btn-visited { background: #e3f5ec !important; border-color: #1e1b18 !important; color: #146c43 !important; }
     .user-loc-dot {
-      width: 14px; height: 14px; border-radius: 50%; background: #18181b;
-      border: 2.5px solid #fff; box-shadow: 0 0 0 3px rgba(24,24,27,0.2);
+      width: 14px; height: 14px; border-radius: 50%; background: #d9381e;
+      border: 2.5px solid #fff; box-shadow: 0 0 0 2px #1e1b18;
     }
   `;
   document.head.appendChild(style);
@@ -164,9 +189,9 @@ function getCategoryIcon(category) {
   return L.divIcon({
     className: "",
     html: `<div class="pin-wrap ${meta.cls}">${meta.emoji}</div>`,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
-    popupAnchor: [0, -12]
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -14]
   });
 }
 
@@ -331,9 +356,9 @@ function render() {
     const popupMapLink = s.mapUrl ? `<br><a href="${s.mapUrl}" target="_blank" rel="noopener">開啟 Google 地圖</a>` : "";
     marker.bindPopup(`
       <b>${s.name}</b><br>
-      <span style="color:#e11d48;font-weight:600;">${s.group}</span> · ${status.text}<br>
+      <span style="color:#d9381e;font-weight:800;">${s.group}</span> · ${status.text}<br>
       ${s.ordered ? `同款：${s.ordered}<br>` : ""}
-      <span style="color:#71717a;">${s.address || ""}</span>
+      <span style="color:#5c534a;">${s.address || ""}</span>
       ${popupMapLink}
     `);
     markers.push(marker);
@@ -398,7 +423,7 @@ function renderRouteModal() {
     totalStay += stay;
     html += `
       <div class="route-item">
-        <div><b>${i + 1}. ${s.name}</b><br><small style="color:#71717a;">停留 ${stay} 分鐘</small></div>
+        <div><b>${i + 1}. ${s.name}</b><br><small style="color:#5c534a;">停留 ${stay} 分鐘</small></div>
         <button class="btn btn-soft" data-rm-route="${s.id}">移除</button>
       </div>
     `;
